@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sales_dashboard_template">
+        <div class="o_dashboard container-fluid px-4">
+
+            <h1 class="mb-3">Custom Sales Dashboard</h1>
+
+            <!-- ================= FILTER ================= -->
+            <div class="mb-3">
+                <select class="form-select w-auto"
+                        t-on-change="onChangePeriod">
+                    <option value="week">This Week</option>
+                    <option value="last_week">Last Week</option>
+                    <option value="month">This Month</option>
+                    <option value="last_month">Last Month</option>
+                    <option value="year">This Year</option>
+                    <option value="last_7_days">Last 7 Days</option>
+                    <option value="last_30_days">Last 30 Days</option>
+                    <option value="all">All Time</option>
+                </select>
+            </div>
+
+            <!-- ================= KPI ROW ================= -->
+            <div class="row mt-3">
+                <div class="col-3">
+                    <a t-attf-href="/web#action=sale.action_quotations&amp;view_type=list&amp;model=sale.order&amp;state=draft,sent"
+                       class="text-decoration-none">
+                        <div class="card o_kpi_card kpi-primary p-3">
+                            <div class="o_kpi_value"><t t-esc="state.data.quotations || 0"/></div>
+                            <div class="o_kpi_label">Quotations</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a t-attf-href="/web#action=sale.action_orders&amp;view_type=list&amp;model=sale.order&amp;state=sale,done"
+                       class="text-decoration-none">
+                        <div class="card o_kpi_card kpi-success p-3">
+                            <div class="o_kpi_value"><t t-esc="state.data.orders || 0"/></div>
+                            <div class="o_kpi_label">Orders</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <div class="card o_kpi_card kpi-warning p-3">
+                        <div class="o_kpi_value">Rp <t t-esc="state.data.revenue || 0"/></div>
+                        <div class="o_kpi_label">Revenue</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="card o_kpi_card kpi-danger p-3">
+                        <div class="o_kpi_value">Rp <t t-esc="state.data.average || 0"/></div>
+                        <div class="o_kpi_label">Average Order</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= CHART ROW ================= -->
+            <div class="row mt-4">
+                <div class="col-4">
+                    <div class="card p-3">
+                        <h5>Monthly Revenue</h5>
+                        <div style="height:280px; position:relative;">
+                            <canvas id="monthlyTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card p-3">
+                        <a t-attf-href="/web#action=crm.crm_lead_action_pipeline" class="text-decoration-none">
+                            <h5>My Pipeline</h5>
+                        </a>
+                        <div style="height:280px; position:relative;">
+                            <canvas id="pipelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card p-3">
+                        <h5>Pipeline by Stage (All Salespersons)</h5>
+                        <div style="height:280px; position:relative;">
+                            <canvas id="pipelineStackedChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PIE CHARTS + TOP SALES ROW ================= -->
+            <div class="row mt-4">
+                <!-- Top Salesperson (List) -->
+                <div class="col-4">
+                    <div class="card p-3">
+                        <h4>Top Salesperson</h4>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <t t-foreach="Object.entries(state.data.top_sales_with_products || {})"
+                               t-as="sales_data" t-key="sales_data[0]">
+                                <div class="mb-3 border-bottom pb-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong t-esc="sales_data[0]"/>
+                                        <span class="badge bg-primary">Rp <t t-esc="sales_data[1].total.toLocaleString()"/></span>
+                                    </div>
+                                    <div class="mt-2 small">
+                                        <t t-foreach="sales_data[1].products" t-as="product" t-key="product.id">
+                                            <div class="d-flex justify-content-between text-muted">
+                                                <span>
+                                                    <t t-esc="product.name"/>
+                                                    <span t-if="product.quantity > 1" class="badge bg-secondary ms-1">x<t t-esc="product.quantity"/></span>
+                                                </span>
+                                                <span>Rp <t t-esc="product.price.toLocaleString()"/></span>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                        <!-- hidden chart -->
+                        <div style="height:0; display:none;">
+                            <canvas id="topSalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Products Pie -->
+                <div class="col-4">
+                    <div class="card p-3">
+                        <h5>Top Products (by Quantity Sold)</h5>
+                        <div style="height:280px; position:relative;">
+                            <canvas id="topProductsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Orders by Salesperson Pie -->
+                <div class="col-4">
+                    <div class="card p-3">
+                        <h5>Total Orders by Salesperson</h5>
+                        <div style="height:280px; position:relative;">
+                            <canvas id="servicesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TABLES ROW ================= -->
+            <div class="row mt-4">
+                <!-- Opportunities Won -->
+                <div class="col-6">
+                    <div class="card p-3">
+                        <h4>Opportunities Won</h4>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Salesperson</th>
+                                        <th>Close Date</th>
+                                        <th>Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.opportunities_won or []" t-as="opp" t-key="opp.name">
+                                        <tr>
+                                            <td><t t-esc="opp.partner"/></td>
+                                            <td><t t-esc="opp.user"/></td>
+                                            <td><t t-esc="opp.close_date"/></td>
+                                            <td><t t-esc="opp.amount_display"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overdue Activities -->
+                <div class="col-6">
+                    <div class="card p-3">
+                        <h4>Overdue Activities</h4>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Opportunity</th>
+                                        <th>Deadline</th>
+                                        <th>Salesperson</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.overdue or []" t-as="act" t-key="act.id">
+                                        <tr>
+                                            <td><t t-esc="act.res_name"/></td>
+                                            <td><t t-esc="act.date_deadline"/></td>
+                                            <td><t t-esc="act.user_id and act.user_id[1] or ''"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PROJECT PROGRESS ================= -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card p-3">
+                        <h4 class="mb-3">Project Progress</h4>
+                        
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Project Manager</th>
+                                        <th>Progress</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.project_data or []" t-as="project" t-key="project.id">
+                                        <tr>
+                                            <td>
+                                                <a t-attf-href="/web#id=#{project.id}&amp;model=project.project&amp;view_type=form" 
+                                                   class="text-primary fw-bold">
+                                                    <t t-esc="project.name"/>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <t t-esc="project.manager_name"/>
+                                            </td>
+                                            <td style="min-width: 150px;">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                                        <div t-attf-class="progress-bar #{project.progress_color}" 
+                                                             t-attf-style="width: #{project.progress}%;" 
+                                                             role="progressbar">
+                                                        </div>
+                                                    </div>
+                                                    <span class="small" t-esc="project.progress"/>%
+                                                </div>
+                                                <div class="small text-muted">
+                                                    <t t-esc="project.completed_tasks"/> / <t t-esc="project.total_tasks"/> tasks
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge bg-#{project.status_color}">
+                                                    <t t-esc="project.status"/>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a t-attf-href="/web#id=#{project.id}&amp;model=project.project&amp;view_type=form" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fa fa-eye me-1"/> Detail
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

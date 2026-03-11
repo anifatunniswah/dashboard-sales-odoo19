@@ -1,0 +1,100 @@
+.o_dashboard {
+    background: #f5f7fa;
+}
+
+/* KPI CARDS */
+.o_kpi_card {
+    border-radius: 14px;
+    border: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.o_kpi_card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.16);
+}
+
+.o_kpi_value {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.o_kpi_label {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.o_kpi_growth {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+    color: #dcfce7;
+}
+
+.kpi-primary {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+}
+.kpi-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+.kpi-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+.kpi-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.o_chart_card {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    background: white;
+}
+
+/* Pipeline stacked chart */
+#pipelineStackedChart {
+    max-height: 280px;
+}
+
+.chartjs-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+/* Project Progress Table */
+.project-progress-table {
+    font-size: 13px;
+}
+
+.project-progress-table .progress {
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.project-progress-table .badge {
+    font-weight: 500;
+    padding: 4px 8px;
+}
+
+/* Warna status */
+.bg-success { background-color: #28a745 !important; }
+.bg-warning { background-color: #ffc107 !important; color: #212529 !important; }
+.bg-danger { background-color: #dc3545 !important; }
+.bg-info { background-color: #17a2b8 !important; }
+.bg-secondary { background-color: #6c757d !important; }
+
+/* Progress bar colors */
+.progress-bar.bg-success { background-color: #28a745; }
+.progress-bar.bg-warning { background-color: #ffc107; }
+.progress-bar.bg-danger { background-color: #dc3545; }
